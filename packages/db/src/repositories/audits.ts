@@ -101,25 +101,27 @@ export async function deleteExpiredAudits(db: SemVerCopDb, cutoff = new Date()):
   return deleted.length;
 }
 
+export interface PackageDiffMapEntry {
+  versions: string[];
+  diffs: Array<{
+    id: string;
+    fromVersion: string;
+    toVersion: string;
+    hasTypeBreak: boolean;
+    hasManifestBreak: boolean;
+    hasRuntimeShift: boolean;
+    semverViolation: boolean;
+  }>;
+}
+
 /** Batch-load versions and analyzed diffs for a set of package names in 3 indexed queries. */
-export async function loadPackagesDiffMap(db: SemVerCopDb, pkgNames: string[]) {
+export async function loadPackagesDiffMap(
+  db: SemVerCopDb,
+  pkgNames: string[],
+): Promise<Map<string, PackageDiffMapEntry>> {
   const uniqueNames = [...new Set(pkgNames)];
   if (!uniqueNames.length) {
-    return new Map<
-      string,
-      {
-        versions: string[];
-        diffs: Array<{
-          id: string;
-          fromVersion: string;
-          toVersion: string;
-          hasTypeBreak: boolean;
-          hasManifestBreak: boolean;
-          hasRuntimeShift: boolean;
-          semverViolation: boolean;
-        }>;
-      }
-    >();
+    return new Map();
   }
 
   const pkgs = await db

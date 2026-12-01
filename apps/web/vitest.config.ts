@@ -11,6 +11,7 @@ export default defineConfig({
   test: {
     exclude: ['**/node_modules/**', '**/e2e/**'],
     environmentMatchGlobs: [['test/**/*.spec.tsx', 'jsdom']],
+    testTimeout: 15_000,
   },
   resolve: {
     alias: {

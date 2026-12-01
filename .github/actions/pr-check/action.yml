@@ -1,0 +1,40 @@
+name: 'SemVerCop PR Dependency Check'
+description: 'Check bumped npm dependencies for silent TypeScript .d.ts and exports breaking changes.'
+inputs:
+  semvercop-token:
+    description: 'Scoped SemVerCop Bearer token with pr:check scope'
+    required: true
+  semvercop-url:
+    description: 'SemVerCop base URL'
+    required: false
+    default: 'https://semvercop.dev'
+runs:
+  using: 'composite'
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - shell: bash
+      env:
+        SEMVERCOP_TOKEN: ${{ inputs.semvercop-token }}
+        SEMVERCOP_URL: ${{ inputs.semvercop-url }}
+        GITHUB_TOKEN: ${{ github.token }}
+        GITHUB_REPO: ${{ github.repository }}
+        BASE_REF: ${{ github.base_ref }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        DIFF_CONTENT="$(git diff "origin/${BASE_REF}...HEAD" -- package.json)"
+        node -e "
+          import('@semvercop/pr-check-action').then(async ({ runPrCheckAction }) => {
+            const out = await runPrCheckAction({
+              diffText: process.env.DIFF_CONTENT || '',
+              apiUrl: process.env.SEMVERCOP_URL,
+              semvercopToken: process.env.SEMVERCOP_TOKEN,
+              repoFullName: process.env.GITHUB_REPO,
+              prNumber: Number(process.env.PR_NUMBER),
+              githubToken: process.env.GITHUB_TOKEN
+            });
+            console.log(JSON.stringify(out));
+          });
+        "
+        true

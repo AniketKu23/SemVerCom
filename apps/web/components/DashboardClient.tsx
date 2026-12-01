@@ -545,15 +545,32 @@ export function DashboardClient(props: DashboardInitialProps) {
 
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
-              GitHub Actions PR Dependency Check Snippet
+              GitHub Actions PR Dependency Check Workflow & CLI
             </h2>
             <pre
               tabIndex={0}
               className="mt-2 overflow-x-auto rounded-lg bg-[var(--bg)] p-3 font-mono text-xs text-slate-200"
             >
-              {`- uses: semvercop/pr-check-action@v1
-  with:
-    semvercop-token: \${{ secrets.SEMVERCOP_TOKEN }}`}
+              {`name: SemVerCop PR Check
+on:
+  pull_request:
+    paths: ['package.json']
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  semvercop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: semvercop/pr-check-action@v1
+        with:
+          semvercop-token: \${{ secrets.SEMVERCOP_TOKEN }}
+
+# Or run locally via CLI:
+# git diff HEAD~1 -- package.json | node workers/npm-analyzer/dist/worker.mjs --pr-diff -`}
             </pre>
           </div>
         </section>

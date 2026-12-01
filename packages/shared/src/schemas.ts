@@ -45,6 +45,18 @@ export const LinkRepoSchema = z.object({
   manifestPath: z.string().min(1).max(256).default('package.json'),
 });
 
+export const PrCheckBumpSchema = z.object({
+  packageName: z.string().min(1).max(214),
+  fromVersion: z.string().min(1).max(64),
+  toVersion: z.string().min(1).max(64),
+});
+
+export const PrCheckRequestSchema = z.object({
+  repository: z.string().max(200).optional(),
+  prNumber: z.number().int().positive().optional(),
+  bumps: z.array(PrCheckBumpSchema).min(1).max(50),
+});
+
 export const WorkerProgressSchema = z.object({
   jobId: z.string().uuid(),
   status: z.enum(['FETCHING_TARBALL', 'PARSING_AST', 'DIFFING_TYPES']),

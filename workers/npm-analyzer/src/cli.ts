@@ -1,4 +1,5 @@
 import type { WorkerCallbackPayload } from '@semvercop/shared';
+import fs from 'node:fs';
 import { emitWorkerCallback, emitWorkerProgress } from './callback-emitter.js';
 import { runWorkerAnalysis } from './index.js';
 
@@ -6,15 +7,37 @@ interface CliArgs {
   pkg: string;
   from: string;
   to: string;
+  prDiffPath?: string;
   jobId?: string;
   callbackUrl?: string;
   nonce?: string;
+}
+
+export function extractBumpsFromPrDiff(diffText: string): Array<{ pkg: string; from: string; to: string }> {
+  const removed = new Map<string, string>();
+  const added = new Map<string, string>();
+  const lineRegex = /^([+-])\s*"([^"]+)"\s*:\s*"[\^~>=<\s]*([0-9]+\.[0-9]+\.[0-9]+[^"]*)"/;
+  for (const line of diffText.split(/\r?\n/)) {
+    if (line.startsWith('---') || line.startsWith('+++')) continue;
+    const m = lineRegex.exec(line);
+    if (!m) continue;
+    const [, sign, pkg, ver] = m as unknown as [string, string, string, string];
+    if (sign === '-') removed.set(pkg, ver);
+    else added.set(pkg, ver);
+  }
+  const out: Array<{ pkg: string; from: string; to: string }> = [];
+  for (const [pkg, from] of removed.entries()) {
+    const to = added.get(pkg);
+    if (to && to !== from) out.push({ pkg, from, to });
+  }
+  return out;
 }
 
 function parseArgs(argv: string[]): CliArgs {
   let pkg = process.env.PKG_NAME ?? '';
   let from = process.env.FROM_VERSION ?? '';
   let to = process.env.TO_VERSION ?? '';
+  let prDiffPath: string | undefined;
   let jobId = process.env.JOB_ID || undefined;
   let callbackUrl = process.env.CALLBACK_URL || undefined;
   let nonce = process.env.CALLBACK_NONCE || undefined;
@@ -23,18 +46,33 @@ function parseArgs(argv: string[]): CliArgs {
     if (argv[i] === '--pkg') pkg = argv[i + 1] ?? pkg;
     if (argv[i] === '--from') from = argv[i + 1] ?? from;
     if (argv[i] === '--to') to = argv[i + 1] ?? to;
+    if (argv[i] === '--pr-diff') prDiffPath = argv[i + 1] ?? '-';
     if (argv[i] === '--job-id') jobId = argv[i + 1] ?? jobId;
     if (argv[i] === '--callback-url') callbackUrl = argv[i + 1] ?? callbackUrl;
     if (argv[i] === '--nonce') nonce = argv[i + 1] ?? nonce;
   }
-  if (!pkg || !from || !to) {
-    throw new Error('Usage: worker --pkg <name> --from <version> --to <version>');
+  if (!prDiffPath && (!pkg || !from || !to)) {
+    throw new Error('Usage: worker --pkg <name> --from <version> --to <version> | --pr-diff <file|->');
   }
-  return { pkg, from, to, jobId, callbackUrl, nonce };
+  return { pkg, from, to, prDiffPath, jobId, callbackUrl, nonce };
 }
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  if (args.prDiffPath) {
+    const diffText =
+      args.prDiffPath === '-'
+        ? fs.readFileSync(0, 'utf8')
+        : fs.readFileSync(args.prDiffPath, 'utf8');
+    const bumps = extractBumpsFromPrDiff(diffText);
+    const reports = [];
+    for (const b of bumps) {
+      const r = await runWorkerAnalysis({ pkgName: b.pkg, fromVersion: b.from, toVersion: b.to });
+      reports.push(r);
+    }
+    console.log(JSON.stringify({ mode: 'pr-diff', bumpsCount: bumps.length, reports }, null, 2));
+    return;
+  }
   const secret = process.env.SEMVERCOP_CALLBACK_SECRET ?? '';
   const hasCallback = Boolean(args.jobId && args.callbackUrl && args.nonce && secret);
 
