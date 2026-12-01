@@ -2,6 +2,7 @@
 
 import { RefreshCw, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
+import { MorphingTabs, RollingMetric } from './fx';
 
 interface DlqJob {
   id: string;
@@ -138,35 +139,55 @@ export function AdminConsoleClient(props: {
       </header>
 
       {notice && (
-        <div role="status" className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-200">
+        <div
+          role="status"
+          className="rounded-xl border border-[var(--status-success-border)] bg-[var(--status-success-bg)] p-3 text-xs text-[var(--status-success-fg)]"
+        >
           {notice}
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2 border-b border-[var(--border)] pb-3" role="tablist">
-        {(
-          [
-            ['dlq', `DLQ & Failed Jobs (${dlq.length})`],
-            ['disputes', `Open Disputes (${disputes.length})`],
-            ['blocklist', `Blocklist (${blocklist.length})`],
-            ['logs', `Audit Logs (${logs.length})`],
-          ] as const
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            onClick={() => setTab(key)}
-            className={`rounded-lg px-3.5 py-2 text-xs font-medium ${
-              tab === key
-                ? 'bg-emerald-400 font-semibold text-slate-950'
-                : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)]'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div className="font-mono text-xl font-semibold text-[var(--status-danger-fg)]">
+            <RollingMetric value={dlq.length} />
+          </div>
+          <div className="text-xs text-[var(--muted)]">DLQ &amp; Failed Jobs</div>
+        </div>
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div className="font-mono text-xl font-semibold text-[var(--status-warn-fg)]">
+            <RollingMetric value={disputes.length} />
+          </div>
+          <div className="text-xs text-[var(--muted)]">Open Disputes</div>
+        </div>
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div className="font-mono text-xl font-semibold text-[var(--fg)]">
+            <RollingMetric value={blocklist.length} />
+          </div>
+          <div className="text-xs text-[var(--muted)]">Blocked Packages</div>
+        </div>
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div className="font-mono text-xl font-semibold text-[var(--accent-fg)]">
+            <RollingMetric value={logs.length} />
+          </div>
+          <div className="text-xs text-[var(--muted)]">Audit Log Entries</div>
+        </div>
+      </div>
+
+      <div className="border-b border-[var(--border)] pb-3">
+        <MorphingTabs
+          layoutId="admin-console-tabs"
+          ariaLabel="Admin operations sections"
+          roleMode="tablist"
+          value={tab}
+          onChange={(id) => setTab(id as AdminTab)}
+          items={[
+            { id: 'dlq', label: `DLQ & Failed Jobs (${dlq.length})` },
+            { id: 'disputes', label: `Open Disputes (${disputes.length})` },
+            { id: 'blocklist', label: `Blocklist (${blocklist.length})` },
+            { id: 'logs', label: `Audit Logs (${logs.length})` },
+          ]}
+        />
       </div>
 
       {tab === 'dlq' && (

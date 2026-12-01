@@ -10,15 +10,18 @@ import {
   Play,
   ShieldAlert,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import {
   formatAuditMarkdown,
   type AuditReportDTO,
 } from '../modules/audits/markdown';
+import { MorphingTabs, RollingMetric, ShimmerButton } from './fx';
 import { CategoryBadge, StatusPill } from './RiskBadge';
 
 export function AuditReportClient({ initialReport }: { initialReport: AuditReportDTO }) {
+  const reduced = useReducedMotion();
   const [riskFilter, setRiskFilter] = useState<string>('ALL');
   const [copiedMd, setCopiedMd] = useState(false);
   const [showMarkdown, setShowMarkdown] = useState(false);
@@ -102,7 +105,7 @@ export function AuditReportClient({ initialReport }: { initialReport: AuditRepor
           <Link href="/audit" className="text-xs text-[var(--muted)] hover:text-[var(--fg)]">
             ← New Manifest / Lockfile Audit
           </Link>
-          <h1 className="mt-2 text-2xl font-semibold text-[var(--fg)] sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--fg)] sm:text-3xl">
             Blast-Radius Audit Report
           </h1>
           <p className="mt-1 font-mono text-xs text-[var(--muted)]">
@@ -115,20 +118,20 @@ export function AuditReportClient({ initialReport }: { initialReport: AuditRepor
             type="button"
             disabled={queueingMissing}
             onClick={queueMissingScans}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--fg)] hover:border-emerald-500/60 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--fg)] transition hover:border-emerald-500/60"
           >
             {queueingMissing ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
             ) : (
-              <Play className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+              <Play className="h-3.5 w-3.5 text-[var(--accent-fg)]" aria-hidden="true" />
             )}
             Queue Missing Scans
           </button>
 
-          <button
+          <ShimmerButton
             type="button"
             onClick={copyMarkdown}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-300"
+            className="rounded-lg px-3.5 py-2 text-xs"
           >
             {copiedMd ? (
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -136,7 +139,7 @@ export function AuditReportClient({ initialReport }: { initialReport: AuditRepor
               <Copy className="h-3.5 w-3.5" aria-hidden="true" />
             )}
             {copiedMd ? 'Copied Markdown PR Summary' : 'Copy Markdown PR Summary'}
-          </button>
+          </ShimmerButton>
         </div>
       </div>
 
@@ -161,23 +164,25 @@ export function AuditReportClient({ initialReport }: { initialReport: AuditRepor
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
           <div className="font-mono text-2xl font-semibold text-[var(--status-danger-fg)]">
-            {initialReport.riskyInRangeCount}
+            <RollingMetric value={initialReport.riskyInRangeCount} />
           </div>
           <div className="mt-0.5 text-xs text-[var(--muted)]">Risky in ^ Range</div>
         </div>
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <div className="font-mono text-2xl font-semibold text-[var(--accent-fg)]">{safeCount}</div>
+          <div className="font-mono text-2xl font-semibold text-[var(--accent-fg)]">
+            <RollingMetric value={safeCount} />
+          </div>
           <div className="mt-0.5 text-xs text-[var(--muted)]">Safe Upgrades</div>
         </div>
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
           <div className="font-mono text-2xl font-semibold text-[var(--status-warn-fg)]">
-            {initialReport.majorJumpRiskCount}
+            <RollingMetric value={initialReport.majorJumpRiskCount} />
           </div>
           <div className="mt-0.5 text-xs text-[var(--muted)]">Major Jumps Available</div>
         </div>
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
           <div className="font-mono text-2xl font-semibold text-[var(--fg)]">
-            {initialReport.uncachedCount}
+            <RollingMetric value={initialReport.uncachedCount} />
           </div>
           <div className="mt-0.5 text-xs text-[var(--muted)]">Uncached Deps</div>
         </div>
@@ -189,33 +194,27 @@ export function AuditReportClient({ initialReport }: { initialReport: AuditRepor
           <span className="font-mono">{initialReport.totalDeps} total dependencies</span>
         </div>
         <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg)]">
-          <div
+          <motion.div
             className="h-full bg-emerald-400"
-            style={{ width: `${coveragePct}%` }}
+            initial={reduced ? { width: `${coveragePct}%` } : { width: '0%' }}
+            animate={{ width: `${coveragePct}%` }}
+            transition={{ duration: 0.7, ease: 'easeOut' }}
             aria-hidden="true"
           />
         </div>
       </section>
 
       <section className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter dependencies by risk">
-          {['ALL', 'TYPE_BREAK', 'MANIFEST_BREAK', 'RUNTIME_SHIFT', 'SAFE', 'UNANALYZED', 'SKIPPED'].map(
-            (tier) => (
-              <button
-                key={tier}
-                type="button"
-                onClick={() => setRiskFilter(tier)}
-                className={`rounded-lg px-3 py-1.5 font-mono text-xs ${
-                  riskFilter === tier
-                    ? 'bg-emerald-400 font-semibold text-slate-950'
-                    : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)]'
-                }`}
-              >
-                {tier}
-              </button>
-            ),
+        <MorphingTabs
+          layoutId="audit-risk-filter"
+          ariaLabel="Filter dependencies by risk"
+          roleMode="group"
+          value={riskFilter}
+          onChange={setRiskFilter}
+          items={['ALL', 'TYPE_BREAK', 'MANIFEST_BREAK', 'RUNTIME_SHIFT', 'SAFE', 'UNANALYZED', 'SKIPPED'].map(
+            (tier) => ({ id: tier, label: tier }),
           )}
-        </div>
+        />
 
         <button
           type="button"
@@ -268,9 +267,12 @@ export function AuditReportClient({ initialReport }: { initialReport: AuditRepor
                   : buildPackageRoute('pkg', item.packageName);
 
               return (
-                <tr key={item.id} className="hover:bg-[var(--surface-muted)]/60">
+                <tr key={item.id} className="transition hover:bg-[var(--surface-muted)]/60">
                   <td className="px-4 py-3 font-mono text-xs font-semibold text-[var(--fg)]">
-                    <Link href={buildPackageRoute('pkg', item.packageName)} className="hover:text-emerald-400">
+                    <Link
+                      href={buildPackageRoute('pkg', item.packageName)}
+                      className="hover:text-[var(--accent-fg)]"
+                    >
                       {item.packageName}
                     </Link>
                   </td>
@@ -283,7 +285,7 @@ export function AuditReportClient({ initialReport }: { initialReport: AuditRepor
                   <td className="px-4 py-3 font-mono text-xs text-[var(--muted)]">
                     {item.latestVersion ?? '—'}
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-emerald-400">
+                  <td className="px-4 py-3 font-mono text-xs font-semibold text-[var(--accent-fg)]">
                     {item.recommendedSafePin ?? '—'}
                   </td>
                   <td className="px-4 py-3">

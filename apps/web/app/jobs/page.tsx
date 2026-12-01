@@ -1,8 +1,9 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Activity, ArrowRight, CheckCircle2, Clock, XCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import Link from 'next/link';
+import { LivePulseIndicator } from '../../components/fx';
 
 interface ScanJobSummary {
   id: string;
@@ -41,7 +42,7 @@ export default function JobsPage() {
           </p>
         </div>
         <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--fg)]">
-          <Activity className="h-4 w-4 text-[var(--accent-fg)]" />
+          <LivePulseIndicator active={(data?.activeRunners ?? 0) > 0} color="emerald" />
           Active Runners: {data?.activeRunners ?? 0} / {data?.maxRunners ?? 12}
         </div>
       </div>

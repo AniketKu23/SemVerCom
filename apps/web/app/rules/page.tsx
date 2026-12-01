@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { RulesCatalogClient } from '../../components/RulesCatalogClient';
+import { RulesVarianceInteractive } from '../../components/RulesVarianceInteractive';
 
 export const metadata: Metadata = {
   title: 'Rules & AST Methodology — SemVerCop',
@@ -20,6 +21,8 @@ export default function RulesPage() {
           errors rather than brittle text diffs.
         </p>
       </header>
+
+      <RulesVarianceInteractive />
 
       <section aria-labelledby="variance-heading" className="grid gap-4 md:grid-cols-2">
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">

@@ -50,7 +50,78 @@ html.light {
   --status-neutral-bg: #f1f5f9;
   --status-neutral-border: #cbd5e1;
   --status-neutral-fg: #1e293b;
+  --grid-dot: rgba(15, 23, 42, 0.1);
+  --grid-line: rgba(15, 23, 42, 0.05);
   color-scheme: light;
+}
+
+:root,
+html.dark {
+  --grid-dot: rgba(148, 163, 184, 0.16);
+  --grid-line: rgba(148, 163, 184, 0.07);
+}
+
+@keyframes semver-shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+@keyframes semver-beam-spin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes semver-pulse-travel {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(400%);
+    opacity: 0;
+  }
+}
+
+.fx-grid-bg {
+  background-image:
+    radial-gradient(var(--grid-dot) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 24px 24px, 72px 72px, 72px 72px;
+}
+
+.fx-shimmer-sweep {
+  animation: semver-shimmer 2.8s ease-in-out infinite;
+}
+
+.fx-beam-rotate {
+  animation: semver-beam-spin 4.5s linear infinite;
+}
+
+.fx-beam-travel {
+  animation: semver-pulse-travel 3.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-shimmer-sweep,
+  .fx-beam-rotate,
+  .fx-beam-travel {
+    animation: none !important;
+  }
 }
 
 body {

@@ -1,7 +1,8 @@
 'use client';
 
-import { Check, Copy, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
+import { AnimatedCopyCommand, BorderBeam, ShimmerButton } from './fx';
 
 interface ClaimRow {
   id: string;
@@ -33,7 +34,6 @@ export function MaintainerClient({
   const [pkgName, setPkgName] = useState('');
   const [repoSlug, setRepoSlug] = useState('');
   const [badgePkg, setBadgePkg] = useState('zod');
-  const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -98,22 +98,20 @@ export function MaintainerClient({
             placeholder="owner/repo (e.g. colinhacks/zod)"
             className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono text-xs text-[var(--fg)]"
           />
-          <button
-            type="submit"
-            className="rounded-lg bg-emerald-400 px-4 py-2 text-xs font-semibold text-slate-950"
-          >
+          <ShimmerButton type="submit" className="rounded-lg px-4 py-2 text-xs">
             Verify &amp; Claim
-          </button>
+          </ShimmerButton>
         </form>
-        {message && <p className="text-xs text-emerald-400">{message}</p>}
+        {message && <p className="text-xs text-[var(--accent-fg)]">{message}</p>}
         {error && (
-          <p className="text-xs text-red-400" role="alert">
+          <p className="text-xs text-[var(--status-danger-fg)]" role="alert">
             {error}
           </p>
         )}
       </section>
 
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+      <section className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+        <BorderBeam variant="emerald" />
         <h2 className="text-base font-semibold text-[var(--fg)]">SVG Badge Builder</h2>
         <div className="flex flex-wrap items-center gap-3">
           <input
@@ -128,22 +126,16 @@ export function MaintainerClient({
             alt={`SemVerCop compatibility badge for ${badgePkg}`}
             className="h-5"
           />
-          <button
-            type="button"
-            onClick={() => {
-              void navigator.clipboard?.writeText(badgeMarkdown);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1800);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs text-[var(--fg)]"
-          >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-            Copy Markdown
-          </button>
+          <AnimatedCopyCommand
+            command={badgeMarkdown}
+            label="Copy Markdown"
+            copiedLabel="Copied Markdown"
+            showTerminalIcon={false}
+          />
         </div>
         <pre
           tabIndex={0}
-          className="overflow-x-auto rounded-lg bg-[var(--bg)] p-3 font-mono text-xs text-slate-200"
+          className="overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-xs text-[var(--fg)]"
         >
           {badgeMarkdown}
         </pre>

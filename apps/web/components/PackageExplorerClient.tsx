@@ -3,9 +3,7 @@
 import { buildPackageRoute } from '@semvercop/shared/rules';
 import {
   ArrowRight,
-  Check,
   CheckCircle2,
-  Copy,
   ExternalLink,
   GitCompare,
   Loader2,
@@ -16,6 +14,13 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { PackageExplorerData } from '../modules/explorer/types';
+import {
+  AnimatedCopyCommand,
+  BorderBeam,
+  MorphingTabs,
+  RadialScoreGauge,
+  SpotlightGridBackdrop,
+} from './fx';
 import { PolicyBanners } from './PolicyBanners';
 import { ReleaseTimelineChart } from './ReleaseTimelineChart';
 import { StatusPill } from './RiskBadge';
@@ -25,7 +30,6 @@ type TabKey = 'transitions' | 'manifests' | 'compare';
 export function PackageExplorerClient({ data }: { data: PackageExplorerData }) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabKey>('transitions');
-  const [copiedBadge, setCopiedBadge] = useState(false);
 
   const versionNames = data.versions.map((v) => v.version);
   const [fromVer, setFromVer] = useState(versionNames[1] ?? versionNames[0] ?? '');
@@ -34,17 +38,8 @@ export function PackageExplorerClient({ data }: { data: PackageExplorerData }) {
   const [scanError, setScanError] = useState<string | null>(null);
 
   const hasZeroMajor = data.versions.some((v) => v.isZeroMajor);
+  const hasViolation = data.diffs.some((d) => d.semverViolation);
   const badgeSnippet = `[![SemVerCop](https://semvercop.dev/api/badge/${data.package.name}.svg)](https://semvercop.dev${buildPackageRoute('pkg', data.package.name)})`;
-
-  const copyBadge = async () => {
-    try {
-      await navigator.clipboard.writeText(badgeSnippet);
-      setCopiedBadge(true);
-      setTimeout(() => setCopiedBadge(false), 1800);
-    } catch {
-      // Clipboard unavailable in non-HTTPS test contexts
-    }
-  };
 
   const triggerScan = async () => {
     if (!fromVer || !toVer) return;
@@ -81,66 +76,59 @@ export function PackageExplorerClient({ data }: { data: PackageExplorerData }) {
 
   return (
     <main className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6">
-      <div className="flex flex-col justify-between gap-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 lg:flex-row lg:items-center">
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-mono text-2xl font-semibold text-[var(--fg)] sm:text-3xl">
-              {data.package.name}
-            </h1>
-            {data.package.latestTag && (
-              <StatusPill variant="info">latest v{data.package.latestTag}</StatusPill>
-            )}
-            {data.package.category && (
-              <StatusPill variant="neutral">{data.package.category}</StatusPill>
-            )}
-            {data.package.isVerifiedMaintainer && (
-              <StatusPill variant="success">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                Verified Maintainer
-              </StatusPill>
-            )}
-          </div>
+      <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]/95 p-6">
+        <SpotlightGridBackdrop accent={hasViolation ? 'red' : 'emerald'} />
+        <BorderBeam variant={hasViolation ? 'danger' : 'emerald'} />
 
-          <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--muted)]">
-            {data.package.repositoryUrl && (
-              <a
-                href={data.package.repositoryUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:text-[var(--fg)]"
-              >
-                Repository <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
-            )}
-            <span>Source: {data.source}</span>
-            <span>{data.versions.length} versions indexed</span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="button"
-              onClick={copyBadge}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 font-mono text-xs text-[var(--muted)] hover:text-[var(--fg)]"
-            >
-              {copiedBadge ? (
-                <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-              ) : (
-                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+        <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="font-mono text-2xl font-semibold text-[var(--fg)] sm:text-3xl">
+                {data.package.name}
+              </h1>
+              {data.package.latestTag && (
+                <StatusPill variant="info">latest v{data.package.latestTag}</StatusPill>
               )}
-              {copiedBadge ? 'Copied SVG Badge Markdown' : 'Copy SVG Badge Markdown'}
-            </button>
-          </div>
-        </div>
+              {data.package.category && (
+                <StatusPill variant="neutral">{data.package.category}</StatusPill>
+              )}
+              {data.package.isVerifiedMaintainer && (
+                <StatusPill variant="success">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  Verified Maintainer
+                </StatusPill>
+              )}
+            </div>
 
-        <div className="flex items-center gap-4 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-5 py-4">
-          <div className="text-right">
-            <div className="text-xs text-[var(--muted)]">SemVer Reliability Score</div>
-            <div className="mt-1 font-mono text-3xl font-bold text-[var(--fg)]">
-              {data.score?.reliabilityScore ? `${Number(data.score.reliabilityScore).toFixed(1)}%` : 'Excluded'}
+            <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--muted)]">
+              {data.package.repositoryUrl && (
+                <a
+                  href={data.package.repositoryUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-[var(--fg)]"
+                >
+                  Repository <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              )}
+              <span>Source: {data.source}</span>
+              <span>{data.versions.length} versions indexed</span>
             </div>
-            <div className="mt-0.5 text-[11px] text-[var(--muted)]">
-              {data.score?.qualificationStatus ?? 'UNANALYZED'}
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <AnimatedCopyCommand
+                command={badgeSnippet}
+                label="Copy SVG Badge Markdown"
+                copiedLabel="Copied SVG Badge Markdown"
+              />
             </div>
+          </div>
+
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/90 px-5 py-4 backdrop-blur-xs">
+            <RadialScoreGauge
+              score={data.score?.reliabilityScore}
+              status={data.score?.qualificationStatus}
+            />
           </div>
         </div>
       </div>
@@ -164,29 +152,19 @@ export function PackageExplorerClient({ data }: { data: PackageExplorerData }) {
       </section>
 
       <section className="space-y-4">
-        <div className="flex flex-wrap gap-2 border-b border-[var(--border)] pb-3" role="tablist" aria-label="Package explorer tabs">
-          {(
-            [
-              ['transitions', `Transitions (${data.diffs.length})`],
-              ['manifests', `Manifest History (${data.versions.length})`],
-              ['compare', 'Custom Compare'],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === key}
-              onClick={() => setActiveTab(key)}
-              className={`rounded-lg px-3.5 py-2 text-xs font-medium ${
-                activeTab === key
-                  ? 'bg-emerald-400 text-slate-950'
-                  : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] hover:border-slate-500'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+        <div className="border-b border-[var(--border)] pb-3">
+          <MorphingTabs
+            layoutId="pkg-explorer-tabs"
+            ariaLabel="Package explorer tabs"
+            roleMode="tablist"
+            value={activeTab}
+            onChange={(id) => setActiveTab(id as TabKey)}
+            items={[
+              { id: 'transitions', label: `Transitions (${data.diffs.length})` },
+              { id: 'manifests', label: `Manifest History (${data.versions.length})` },
+              { id: 'compare', label: 'Custom Compare' },
+            ]}
+          />
         </div>
 
         {activeTab === 'transitions' && (
@@ -225,8 +203,13 @@ export function PackageExplorerClient({ data }: { data: PackageExplorerData }) {
                 <tbody className="divide-y divide-[var(--border)]">
                   {data.diffs.map((d) => {
                     const href = `${buildPackageRoute('compare', data.package.name)}?from=${encodeURIComponent(d.fromVersion)}&to=${encodeURIComponent(d.toVersion)}`;
+                    const accentBorder = d.semverViolation
+                      ? 'border-l-2 border-l-red-500'
+                      : d.hasRuntimeShift
+                        ? 'border-l-2 border-l-amber-500'
+                        : 'border-l-2 border-l-emerald-500';
                     return (
-                      <tr key={d.id} className="hover:bg-[var(--surface-muted)]/60">
+                      <tr key={d.id} className={`transition hover:bg-[var(--surface-muted)]/60 ${accentBorder}`}>
                         <td className="px-4 py-3 font-mono text-xs text-[var(--fg)]">
                           {d.fromVersion} → {d.toVersion}
                         </td>
@@ -281,7 +264,10 @@ export function PackageExplorerClient({ data }: { data: PackageExplorerData }) {
                 <div className="mt-2 grid gap-3 sm:grid-cols-2">
                   <div>
                     <div className="font-medium text-[var(--muted)]">exports / types</div>
-                    <pre className="mt-1 overflow-x-auto rounded-lg bg-[var(--bg)] p-2.5 font-mono text-[11px] text-[var(--fg)]">
+                    <pre
+                      tabIndex={0}
+                      className="mt-1 overflow-x-auto rounded-lg bg-[var(--bg)] p-2.5 font-mono text-[11px] text-[var(--fg)]"
+                    >
                       {JSON.stringify(
                         v.manifest?.exportsJson && Object.keys(v.manifest.exportsJson).length
                           ? v.manifest.exportsJson
@@ -293,7 +279,10 @@ export function PackageExplorerClient({ data }: { data: PackageExplorerData }) {
                   </div>
                   <div>
                     <div className="font-medium text-[var(--muted)]">peerDependencies</div>
-                    <pre className="mt-1 overflow-x-auto rounded-lg bg-[var(--bg)] p-2.5 font-mono text-[11px] text-[var(--fg)]">
+                    <pre
+                      tabIndex={0}
+                      className="mt-1 overflow-x-auto rounded-lg bg-[var(--bg)] p-2.5 font-mono text-[11px] text-[var(--fg)]"
+                    >
                       {JSON.stringify(v.manifest?.peerDependenciesJson ?? {}, null, 2)}
                     </pre>
                   </div>
@@ -338,7 +327,7 @@ export function PackageExplorerClient({ data }: { data: PackageExplorerData }) {
             </div>
 
             {scanError && (
-              <p className="mt-3 text-xs text-red-400" role="alert">
+              <p className="mt-3 text-xs text-[var(--status-danger-fg)]" role="alert">
                 {scanError}
               </p>
             )}
@@ -346,7 +335,7 @@ export function PackageExplorerClient({ data }: { data: PackageExplorerData }) {
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
                 href={`${buildPackageRoute('compare', data.package.name)}?from=${encodeURIComponent(fromVer)}&to=${encodeURIComponent(toVer)}`}
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-300"
               >
                 <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
                 Open Diff Inspector

@@ -3,16 +3,18 @@
 import { AlertCircle, FileUp, Loader2, Play, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import type { ManifestFormat } from '../modules/audits/parsers';
 import {
   SAMPLE_PACKAGE_JSON_BACKEND,
   SAMPLE_PACKAGE_JSON_REACT,
 } from '../modules/explorer/showcase';
-import type { ManifestFormat } from '../modules/audits/parsers';
+import { BorderBeam, ShimmerButton } from './fx';
 
 export function AuditDropzoneClient() {
   const router = useRouter();
   const [content, setContent] = useState(SAMPLE_PACKAGE_JSON_REACT);
   const [format, setFormat] = useState<ManifestFormat>('auto');
+  const [dragOver, setDragOver] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -71,9 +73,9 @@ export function AuditDropzoneClient() {
               setFormat('package.json');
               setError(null);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--fg)] hover:border-emerald-500/60"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--fg)] transition hover:border-emerald-500/60"
           >
-            <Sparkles className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5 text-[var(--accent-fg)]" aria-hidden="true" />
             Sample React App
           </button>
           <button
@@ -83,7 +85,7 @@ export function AuditDropzoneClient() {
               setFormat('package.json');
               setError(null);
             }}
-            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--fg)] hover:border-emerald-500/60"
+            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--fg)] transition hover:border-emerald-500/60"
           >
             Sample Node API
           </button>
@@ -106,8 +108,8 @@ export function AuditDropzoneClient() {
             </select>
           </label>
 
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--fg)] hover:border-emerald-500/60">
-            <FileUp className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--fg)] transition hover:border-emerald-500/60">
+            <FileUp className="h-3.5 w-3.5 text-[var(--accent-fg)]" aria-hidden="true" />
             Upload File
             <input
               type="file"
@@ -119,7 +121,22 @@ export function AuditDropzoneClient() {
         </div>
       </div>
 
-      <div>
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragOver(false);
+          void handleFileUpload(e.dataTransfer.files?.[0]);
+        }}
+        className={`relative rounded-xl border-2 border-dashed p-1 transition ${
+          dragOver ? 'border-emerald-400 bg-emerald-500/5' : 'border-[var(--border)]'
+        }`}
+      >
+        <BorderBeam active={dragOver} variant="emerald" />
         <label htmlFor="audit-manifest-input" className="sr-only">
           Paste package.json or lockfile contents
         </label>
@@ -129,8 +146,8 @@ export function AuditDropzoneClient() {
           onChange={(e) => setContent(e.target.value)}
           rows={14}
           spellCheck={false}
-          placeholder="Paste package.json, package-lock.json (v2/v3), pnpm-lock.yaml, or yarn.lock..."
-          className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 font-mono text-xs text-[var(--fg)] outline-none focus:border-emerald-500"
+          placeholder="Paste or drag package.json, package-lock.json (v2/v3), pnpm-lock.yaml, or yarn.lock..."
+          className="w-full rounded-lg bg-[var(--surface)] p-4 font-mono text-xs text-[var(--fg)] outline-none focus:ring-1 focus:ring-emerald-500/50"
         />
       </div>
 
@@ -144,22 +161,18 @@ export function AuditDropzoneClient() {
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="text-xs text-[var(--muted)]">
           Max 2 MB payload · Max 100 dependencies anonymous · Shareable report URLs retain 30 days
         </p>
-        <button
-          type="submit"
-          disabled={submitting}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-300 disabled:opacity-60"
-        >
+        <ShimmerButton type="submit" disabled={submitting} className="px-5 py-2.5 text-sm">
           {submitting ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : (
             <Play className="h-4 w-4" aria-hidden="true" />
           )}
           Run Upgrade Blast-Radius Audit
-        </button>
+        </ShimmerButton>
       </div>
     </form>
   );

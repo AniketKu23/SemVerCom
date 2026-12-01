@@ -2,11 +2,6 @@
 
 import { buildPackageRoute } from '@semvercop/shared/rules';
 import {
-  Bell,
-  Copy,
-  FileText,
-  GitBranch,
-  KeyRound,
   LogOut,
   Plus,
   RefreshCw,
@@ -15,6 +10,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { AnimatedCopyCommand, BorderBeam, MorphingTabs } from './fx';
 
 export interface DashboardInitialProps {
   user: { id: string; username: string; email: string | null };
@@ -244,37 +240,29 @@ export function DashboardClient(props: DashboardInitialProps) {
       </div>
 
       {errorMsg && (
-        <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-200">
+        <div
+          role="alert"
+          className="rounded-xl border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] p-3 text-xs text-[var(--status-danger-fg)]"
+        >
           {errorMsg}
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2 border-b border-[var(--border)] pb-3" role="tablist">
-        {(
-          [
-            ['watchlists', `Watchlists (${watchlists.length})`, Bell],
-            ['repos', `Linked Repos (${repos.length})`, GitBranch],
-            ['audits', `Saved Audits (${props.initialAudits.length})`, FileText],
-            ['alerts', `Alert Deliveries (${props.initialDeliveries.length})`, Bell],
-            ['tokens', `API Tokens (${tokens.filter((t) => !t.revokedAt).length})`, KeyRound],
-          ] as const
-        ).map(([key, label, Icon]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            onClick={() => setTab(key)}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium ${
-              tab === key
-                ? 'bg-emerald-400 font-semibold text-slate-950'
-                : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)]'
-            }`}
-          >
-            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-            {label}
-          </button>
-        ))}
+      <div className="border-b border-[var(--border)] pb-3">
+        <MorphingTabs
+          layoutId="dashboard-workspace-tabs"
+          ariaLabel="Dashboard workspace sections"
+          roleMode="tablist"
+          value={tab}
+          onChange={(id) => setTab(id as DashTab)}
+          items={[
+            { id: 'watchlists', label: `Watchlists (${watchlists.length})` },
+            { id: 'repos', label: `Linked Repos (${repos.length})` },
+            { id: 'audits', label: `Saved Audits (${props.initialAudits.length})` },
+            { id: 'alerts', label: `Alert Deliveries (${props.initialDeliveries.length})` },
+            { id: 'tokens', label: `API Tokens (${tokens.filter((t) => !t.revokedAt).length})` },
+          ]}
+        />
       </div>
 
       {tab === 'watchlists' && (
@@ -500,19 +488,19 @@ export function DashboardClient(props: DashboardInitialProps) {
           </form>
 
           {plaintextToken && (
-            <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-xs">
-              <div className="font-semibold text-emerald-200">
+            <div className="relative overflow-hidden rounded-xl border border-[var(--status-success-border)] bg-[var(--status-success-bg)] p-4 text-xs">
+              <BorderBeam variant="emerald" />
+              <div className="font-semibold text-[var(--status-success-fg)]">
                 Copy Token Now (shown once, stored SHA-256 hashed at rest):
               </div>
-              <div className="mt-2 flex items-center justify-between gap-2 rounded bg-[var(--bg)] p-2 font-mono text-slate-100">
-                <span>{plaintextToken}</span>
-                <button
-                  type="button"
-                  onClick={() => void navigator.clipboard?.writeText(plaintextToken)}
-                  aria-label="Copy token"
-                >
-                  <Copy className="h-3.5 w-3.5" />
-                </button>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded bg-[var(--bg)] p-2 font-mono text-[var(--fg)]">
+                <span className="break-all">{plaintextToken}</span>
+                <AnimatedCopyCommand
+                  command={plaintextToken}
+                  label="Copy Token"
+                  copiedLabel="Copied Token"
+                  showTerminalIcon={false}
+                />
               </div>
             </div>
           )}
@@ -534,7 +522,7 @@ export function DashboardClient(props: DashboardInitialProps) {
                   <button
                     type="button"
                     onClick={() => void revokeToken(t.id)}
-                    className="rounded border border-red-500/40 px-2.5 py-1 text-red-300 hover:bg-red-500/10"
+                    className="rounded border border-[var(--status-danger-border)] px-2.5 py-1 text-[var(--status-danger-fg)] hover:bg-[var(--status-danger-bg)]"
                   >
                     Revoke
                   </button>
@@ -549,7 +537,7 @@ export function DashboardClient(props: DashboardInitialProps) {
             </h2>
             <pre
               tabIndex={0}
-              className="mt-2 overflow-x-auto rounded-lg bg-[var(--bg)] p-3 font-mono text-xs text-slate-200"
+              className="mt-2 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-xs text-[var(--fg)]"
             >
               {`name: SemVerCop PR Check
 on:

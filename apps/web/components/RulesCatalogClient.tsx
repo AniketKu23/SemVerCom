@@ -2,6 +2,7 @@
 
 import { SEMVER_RULES } from '@semvercop/shared/rules';
 import { useMemo, useState } from 'react';
+import { MorphingTabs } from './fx';
 import { CategoryBadge } from './RiskBadge';
 
 export function RulesCatalogClient() {
@@ -26,24 +27,16 @@ export function RulesCatalogClient() {
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Rule category filter">
-          {['ALL', 'TYPE_BREAK', 'MANIFEST_BREAK', 'RUNTIME_SHIFT', 'PATCH_INFO', 'UNVERIFIED'].map(
-            (cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategoryFilter(cat)}
-                className={`rounded-lg px-3 py-1.5 font-mono text-xs ${
-                  categoryFilter === cat
-                    ? 'bg-emerald-400 font-semibold text-slate-950'
-                    : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)]'
-                }`}
-              >
-                {cat}
-              </button>
-            ),
+        <MorphingTabs
+          layoutId="rules-cat-tabs"
+          ariaLabel="Rule category filter"
+          roleMode="group"
+          value={categoryFilter}
+          onChange={setCategoryFilter}
+          items={['ALL', 'TYPE_BREAK', 'MANIFEST_BREAK', 'RUNTIME_SHIFT', 'PATCH_INFO', 'UNVERIFIED'].map(
+            (cat) => ({ id: cat, label: cat }),
           )}
-        </div>
+        />
 
         <input
           type="search"

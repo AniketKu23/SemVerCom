@@ -2,8 +2,10 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { use } from 'react';
+import { BorderBeam, LivePulseIndicator } from '../../../components/fx';
 
 const STAGES = [
   'QUEUED',
@@ -29,6 +31,7 @@ interface JobDetail {
 
 export default function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const reduced = useReducedMotion();
   const { data, isLoading, error } = useQuery<JobDetail>({
     queryKey: ['job-detail', id],
     queryFn: async () => {
@@ -78,27 +81,50 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
       </h1>
       <p className="mt-1 font-mono text-xs text-[var(--muted)]">Job ID: {data.id}</p>
 
-      <div className="mt-8 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
-        {STAGES.map((stage, idx) => {
-          const done = !isTerminalFail && activeIdx >= idx;
-          const current = !isTerminalFail && activeIdx === idx && data.status !== 'COMPLETED';
-          return (
-            <div key={stage} className="flex items-center gap-3 text-sm">
-              {done ? (
-                current ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
-                ) : (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                )
-              ) : (
-                <Clock className="h-4 w-4 text-[var(--muted)]" />
-              )}
-              <span className={done ? 'font-mono text-[var(--fg)]' : 'font-mono text-[var(--muted)]'}>
-                {stage}
-              </span>
-            </div>
-          );
-        })}
+      <div className="relative mt-8 space-y-4 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+        <BorderBeam
+          variant={isTerminalFail ? 'danger' : data.status === 'COMPLETED' ? 'emerald' : 'blue'}
+        />
+
+        {/* Animated progress rail */}
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg)]">
+          <motion.div
+            className={isTerminalFail ? 'h-full bg-red-500' : 'h-full bg-emerald-400'}
+            initial={reduced ? undefined : { width: '10%' }}
+            animate={{
+              width: isTerminalFail
+                ? '100%'
+                : `${Math.max(12, ((activeIdx + 1) / STAGES.length) * 100)}%`,
+            }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
+          />
+        </div>
+
+        <div className="space-y-3 pt-1">
+          {STAGES.map((stage, idx) => {
+            const done = !isTerminalFail && activeIdx >= idx;
+            const current = !isTerminalFail && activeIdx === idx && data.status !== 'COMPLETED';
+            return (
+              <div key={stage} className="flex items-center justify-between gap-3 text-sm">
+                <div className="flex items-center gap-3">
+                  {done ? (
+                    current ? (
+                      <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
+                    ) : (
+                      <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                    )
+                  ) : (
+                    <Clock className="h-4 w-4 text-[var(--muted)]" />
+                  )}
+                  <span className={done ? 'font-mono font-medium text-[var(--fg)]' : 'font-mono text-[var(--muted)]'}>
+                    {stage}
+                  </span>
+                </div>
+                {current && <LivePulseIndicator active={true} color="blue" />}
+              </div>
+            );
+          })}
+        </div>
 
         {isTerminalFail && (
           <div className="mt-4 rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] p-4 text-sm text-[var(--status-danger-fg)]">
