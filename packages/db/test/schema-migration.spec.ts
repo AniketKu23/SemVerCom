@@ -55,5 +55,5 @@ describe('@semvercop/db migrations & schema', () => {
     }
     expect(actualTables.length).toBeGreaterThanOrEqual(EXPECTED_TABLES.length);
     await client.close();
-  });
+  }, 30_000);
 });

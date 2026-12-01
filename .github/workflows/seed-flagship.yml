@@ -17,16 +17,23 @@ jobs:
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile && pnpm build
       - name: Seed 80 flagship packages idempotently
-        if: ${{ secrets.DATABASE_URL != '' }}
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           DATABASE_DRIVER: neon
-        run: pnpm --filter @semvercop/seeder seed
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "DATABASE_URL secret not configured; skipping flagship seed."
+            exit 0
+          fi
+          pnpm --filter @semvercop/seeder seed
       - name: Trigger Retention Pruning Cron
-        if: ${{ vars.APP_URL != '' && secrets.CRON_SECRET != '' }}
         env:
           APP_URL: ${{ vars.APP_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "APP_URL or CRON_SECRET not configured; skipping retention trigger."
+            exit 0
+          fi
           curl -sf -X POST "${APP_URL}/api/internal/cron/retention" \
             -H "Authorization: Bearer ${CRON_SECRET}"
