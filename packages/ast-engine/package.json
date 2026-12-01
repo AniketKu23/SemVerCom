@@ -12,13 +12,17 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "lint": "eslint src",
-    "test": "vitest run --passWithNoTests"
+    "lint": "eslint src test",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@semvercop/shared": "workspace:*"
+    "@semvercop/shared": "workspace:*",
+    "semver": "^7.6.3",
+    "typescript": "^5.7.2"
   },
   "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/semver": "^7.5.8",
     "typescript": "^5.7.2",
     "vitest": "^3.0.8"
   }

@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node build-bundle.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "lint": "eslint src",
-    "test": "vitest run --passWithNoTests"
+    "lint": "eslint src test",
+    "test": "vitest run",
+    "analyze": "node dist/worker.mjs"
   },
   "dependencies": {
     "@semvercop/ast-engine": "workspace:*",
@@ -16,6 +17,8 @@
     "@semvercop/tarball-sandbox": "workspace:*"
   },
   "devDependencies": {
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.25.0",
     "typescript": "^5.7.2",
     "vitest": "^3.0.8"
   }
