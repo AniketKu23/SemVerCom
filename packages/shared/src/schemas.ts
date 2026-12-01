@@ -19,6 +19,32 @@ export function isUuid(value: string): boolean {
   return UuidSchema.safeParse(value).success;
 }
 
+export const CreateApiTokenSchema = z.object({
+  name: z.string().min(1).max(80),
+  scopes: z.array(z.enum(['pr:check', 'audit:write', 'watchlist:read'])).min(1),
+});
+
+export const CreateWatchlistSchema = z.object({
+  name: z.string().min(1).max(80),
+  severityThreshold: z.enum(['HIGH_ONLY', 'HIGH_AND_MANIFEST', 'ALL']).default('HIGH_ONLY'),
+});
+
+export const AddWatchlistPackageSchema = z.object({
+  packageName: z.string().min(1).max(214),
+});
+
+export const CreateAlertRuleSchema = z.object({
+  channel: z.enum(['RESEND_EMAIL', 'WEBHOOK']),
+  target: z.string().min(3).max(500),
+  webhookSecret: z.string().min(8).max(256).optional(),
+});
+
+export const LinkRepoSchema = z.object({
+  repoFullName: z.string().regex(/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/),
+  defaultBranch: z.string().min(1).max(100).default('main'),
+  manifestPath: z.string().min(1).max(256).default('package.json'),
+});
+
 export const WorkerProgressSchema = z.object({
   jobId: z.string().uuid(),
   status: z.enum(['FETCHING_TARBALL', 'PARSING_AST', 'DIFFING_TYPES']),

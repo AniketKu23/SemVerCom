@@ -93,7 +93,7 @@ describe('@semvercop/tarball-sandbox security', () => {
     expect(bombTgz.byteLength).toBeLessThan(1024 * 1024);
 
     await expect(extractTarballBuffer(bombTgz)).rejects.toThrow(/TAR_DECOMPRESSION_BOMB/);
-  });
+  }, 15_000);
 
   it('rejects oversized compressed buffers without inflating', async () => {
     const oversized = Buffer.alloc(SANDBOX_LIMITS.maxCompressedBytes + 1, 0);

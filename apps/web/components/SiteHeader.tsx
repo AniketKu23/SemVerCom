@@ -59,6 +59,9 @@ export function SiteHeader() {
                 <Activity className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
                 Live Jobs
               </Link>
+              <Link href="/dashboard" className="hover:text-[var(--fg)]">
+                Dashboard
+              </Link>
             </nav>
           </div>
 
@@ -126,6 +129,9 @@ export function SiteHeader() {
             </Link>
             <Link href="/jobs" onClick={() => setMobileOpen(false)} className="py-1 hover:text-[var(--fg)]">
               Live Jobs
+            </Link>
+            <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="py-1 hover:text-[var(--fg)]">
+              Dashboard
             </Link>
           </nav>
         )}
