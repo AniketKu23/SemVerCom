@@ -32,7 +32,7 @@ export function LeaderboardClient({ initialRows }: { initialRows: LeaderboardRow
           </h1>
           <p className="mt-1 text-sm text-[var(--muted)]">
             Strict <code className="font-mono">&gt;=1.0.0</code> packages ranked by deterministic TypeScript API compatibility.{' '}
-            <Link href="/rules" className="text-emerald-400 underline">
+            <Link href="/rules" className="text-[var(--accent-fg)] underline">
               Scoring formula →
             </Link>
           </p>

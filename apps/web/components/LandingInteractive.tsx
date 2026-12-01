@@ -135,7 +135,7 @@ export function LandingInteractive() {
           <div>
             <h2 id="quick-audit-heading" className="flex items-center gap-2 text-base font-semibold text-[var(--fg)]">
               <FileCode2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-              Quick-Paste <code className="font-mono text-emerald-400">package.json</code> Range Preview
+              Quick-Paste <code className="font-mono text-[var(--accent-fg)]">package.json</code> Range Preview
             </h2>
             <p className="mt-1 text-xs text-[var(--muted)]">
               Inspect <code className="font-mono">^</code> and <code className="font-mono">~</code> dependencies instantly without signing in.
@@ -177,11 +177,11 @@ export function LandingInteractive() {
 
           <div className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
             {parsedManifest.error ? (
-              <div role="alert" className="flex items-start gap-2.5 text-sm text-red-300">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" aria-hidden="true" />
+              <div role="alert" className="flex items-start gap-2.5 text-sm text-[var(--status-danger-fg)]">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--status-danger-fg)]" aria-hidden="true" />
                 <div>
                   <p className="font-medium">Invalid Manifest Input</p>
-                  <p className="mt-1 text-xs text-red-200/80">{parsedManifest.error}</p>
+                  <p className="mt-1 text-xs opacity-90">{parsedManifest.error}</p>
                 </div>
               </div>
             ) : (
@@ -197,10 +197,10 @@ export function LandingInteractive() {
                     <li key={d.name} className="flex items-center justify-between py-2 text-xs">
                       <span className="font-mono font-medium text-[var(--fg)]">{d.name}</span>
                       <span className="flex items-center gap-3">
-                        <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-slate-300">{d.range}</span>
+                        <span className="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[var(--fg)]">{d.range}</span>
                         <Link
                           href={buildPackageRoute('pkg', d.name)}
-                          className="font-medium text-emerald-400 hover:text-emerald-300"
+                          className="font-medium text-[var(--accent-fg)] hover:opacity-80"
                         >
                           Inspect →
                         </Link>

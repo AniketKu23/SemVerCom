@@ -84,7 +84,7 @@ export function RulesCatalogClient() {
                 <td className="px-4 py-3.5 text-xs text-[var(--muted)]">
                   <p className="text-[var(--fg)]">{rule.summary}</p>
                   <p className="mt-1">{rule.whyItBreaks}</p>
-                  <p className="mt-1 text-emerald-400">Safe counterpart: {rule.safeCounterpart}</p>
+                  <p className="mt-1 text-[var(--accent-fg)]">Safe counterpart: {rule.safeCounterpart}</p>
                 </td>
               </tr>
             ))}

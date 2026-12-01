@@ -161,8 +161,12 @@ export async function POST(
     }
     if (!process.env.DATABASE_URL) {
       return NextResponse.json(
-        createErrorEnvelope('INTERNAL_ERROR', 'DATABASE_URL required for session creation.', requestId),
-        { status: 500 },
+        createErrorEnvelope(
+          'VALIDATION_ERROR',
+          'Local session database (DATABASE_URL) is not configured in this environment.',
+          requestId,
+        ),
+        { status: 400 },
       );
     }
     let username = 'demo-developer';

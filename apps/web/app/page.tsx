@@ -13,13 +13,13 @@ export default async function HomePage() {
   return (
     <main className="mx-auto max-w-6xl space-y-14 px-4 py-10 sm:px-6 sm:py-14">
       <section className="space-y-6">
-        <div className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+        <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--status-success-border)] bg-[var(--status-success-bg)] px-3 py-1 text-xs font-medium text-[var(--status-success-fg)]">
           <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           Deterministic TypeScript .d.ts & exports Compatibility Observatory
         </div>
 
         <h1 className="max-w-3xl text-3xl font-semibold tracking-tight text-[var(--fg)] sm:text-5xl">
-          Know which <code className="font-mono text-emerald-400">^</code> upgrade breaks your
+          Know which <code className="font-mono text-[var(--accent-fg)]">^</code> upgrade breaks your
           TypeScript build before you merge.
         </h1>
 
@@ -40,7 +40,7 @@ export default async function HomePage() {
             <div className="text-xs text-[var(--muted)]">AST Diffs Analyzed</div>
           </div>
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-            <div className="font-mono text-xl font-semibold text-red-400">{summary.stats.violationsCount}</div>
+            <div className="font-mono text-xl font-semibold text-[var(--status-danger-fg)]">{summary.stats.violationsCount}</div>
             <div className="text-xs text-[var(--muted)]">SemVer Violations</div>
           </div>
         </div>
@@ -58,7 +58,7 @@ export default async function HomePage() {
               Click any release transition to inspect variance diagnostics and side-by-side <code className="font-mono">.d.ts</code> signatures.
             </p>
           </div>
-          <Link href="/rules" className="text-sm font-medium text-emerald-400 hover:text-emerald-300">
+          <Link href="/rules" className="text-sm font-medium text-[var(--accent-fg)] hover:opacity-80">
             View Detection Rules →
           </Link>
         </div>
@@ -105,7 +105,7 @@ export default async function HomePage() {
                   </span>
                   <Link
                     href={compareHref}
-                    className="inline-flex items-center gap-1.5 font-medium text-emerald-400 hover:text-emerald-300"
+                    className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-fg)] hover:opacity-80"
                   >
                     <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
                     Inspect Diff
@@ -120,7 +120,7 @@ export default async function HomePage() {
 
       <section aria-labelledby="how-it-works-heading" className="grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 md:grid-cols-3">
         <div>
-          <h3 id="how-it-works-heading" className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-400">
+          <h3 id="how-it-works-heading" className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-fg)]">
             01 · Zero-Disk Sandbox
           </h3>
           <p className="mt-2 text-sm text-[var(--muted)]">
@@ -128,7 +128,7 @@ export default async function HomePage() {
           </p>
         </div>
         <div>
-          <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-400">
+          <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-fg)]">
             02 · Compiler Variance
           </h3>
           <p className="mt-2 text-sm text-[var(--muted)]">
@@ -136,7 +136,7 @@ export default async function HomePage() {
           </p>
         </div>
         <div>
-          <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-400">
+          <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-fg)]">
             03 · Actionable Evidence
           </h3>
           <p className="mt-2 text-sm text-[var(--muted)]">

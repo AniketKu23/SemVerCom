@@ -70,15 +70,15 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      <Link href="/jobs" className="text-xs text-slate-400 hover:text-slate-200">
+      <Link href="/jobs" className="text-xs text-[var(--muted)] hover:text-[var(--fg)]">
         ← All Worker Jobs
       </Link>
-      <h1 className="mt-3 font-mono text-2xl font-semibold text-slate-50">
+      <h1 className="mt-3 font-mono text-2xl font-semibold text-[var(--fg)]">
         {data.packageName} ({data.fromVersion} → {data.toVersion})
       </h1>
-      <p className="mt-1 font-mono text-xs text-slate-500">Job ID: {data.id}</p>
+      <p className="mt-1 font-mono text-xs text-[var(--muted)]">Job ID: {data.id}</p>
 
-      <div className="mt-8 space-y-3 rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+      <div className="mt-8 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
         {STAGES.map((stage, idx) => {
           const done = !isTerminalFail && activeIdx >= idx;
           const current = !isTerminalFail && activeIdx === idx && data.status !== 'COMPLETED';
@@ -91,9 +91,9 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
                   <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                 )
               ) : (
-                <Clock className="h-4 w-4 text-slate-600" />
+                <Clock className="h-4 w-4 text-[var(--muted)]" />
               )}
-              <span className={done ? 'font-mono text-slate-100' : 'font-mono text-slate-500'}>
+              <span className={done ? 'font-mono text-[var(--fg)]' : 'font-mono text-[var(--muted)]'}>
                 {stage}
               </span>
             </div>
@@ -101,7 +101,7 @@ export default function JobDetailPage({ params }: { params: Promise<{ id: string
         })}
 
         {isTerminalFail && (
-          <div className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+          <div className="mt-4 rounded-lg border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] p-4 text-sm text-[var(--status-danger-fg)]">
             <div className="flex items-center gap-2 font-medium">
               <XCircle className="h-4 w-4" />
               {data.status}: {data.errorCode}

@@ -74,7 +74,7 @@ export default function LoginPage() {
             </button>
           </form>
           {error && (
-            <p className="mt-2 text-xs text-red-400" role="alert">
+            <p className="mt-2 text-xs text-[var(--status-danger-fg)]" role="alert">
               {error}
             </p>
           )}

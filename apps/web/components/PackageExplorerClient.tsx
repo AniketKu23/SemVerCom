@@ -250,7 +250,7 @@ export function PackageExplorerClient({ data }: { data: PackageExplorerData }) {
                         <td className="px-4 py-3 text-right">
                           <Link
                             href={href}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 hover:text-emerald-300"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-fg)] hover:opacity-80"
                           >
                             Inspect Diff <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                           </Link>

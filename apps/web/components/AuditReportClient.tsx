@@ -143,7 +143,7 @@ export function AuditReportClient({ initialReport }: { initialReport: AuditRepor
       {queuedJobsCount !== null && (
         <div
           role="status"
-          className="rounded-xl border border-blue-500/40 bg-blue-500/10 px-4 py-2.5 text-xs text-blue-200"
+          className="rounded-xl border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-4 py-2.5 text-xs text-[var(--status-info-fg)]"
         >
           {queuedJobsCount > 0 ? (
             <>
@@ -160,17 +160,17 @@ export function AuditReportClient({ initialReport }: { initialReport: AuditRepor
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <div className="font-mono text-2xl font-semibold text-red-400">
+          <div className="font-mono text-2xl font-semibold text-[var(--status-danger-fg)]">
             {initialReport.riskyInRangeCount}
           </div>
           <div className="mt-0.5 text-xs text-[var(--muted)]">Risky in ^ Range</div>
         </div>
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <div className="font-mono text-2xl font-semibold text-emerald-400">{safeCount}</div>
+          <div className="font-mono text-2xl font-semibold text-[var(--accent-fg)]">{safeCount}</div>
           <div className="mt-0.5 text-xs text-[var(--muted)]">Safe Upgrades</div>
         </div>
         <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <div className="font-mono text-2xl font-semibold text-amber-400">
+          <div className="font-mono text-2xl font-semibold text-[var(--status-warn-fg)]">
             {initialReport.majorJumpRiskCount}
           </div>
           <div className="mt-0.5 text-xs text-[var(--muted)]">Major Jumps Available</div>
@@ -235,7 +235,7 @@ export function AuditReportClient({ initialReport }: { initialReport: AuditRepor
           <pre
             tabIndex={0}
             data-testid="audit-markdown-preview"
-            className="mt-2 overflow-x-auto rounded-lg bg-[var(--bg)] p-3 font-mono text-xs text-slate-200"
+            className="mt-2 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-xs text-[var(--fg)]"
           >
             {markdownSummary}
           </pre>
@@ -304,7 +304,7 @@ export function AuditReportClient({ initialReport }: { initialReport: AuditRepor
                     {item.inRangeRisk !== 'SKIPPED' ? (
                       <Link
                         href={inspectHref}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 hover:text-emerald-300"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-fg)] hover:opacity-80"
                       >
                         Inspect <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>

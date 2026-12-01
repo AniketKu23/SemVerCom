@@ -23,14 +23,14 @@ export default function RulesPage() {
 
       <section aria-labelledby="variance-heading" className="grid gap-4 md:grid-cols-2">
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-          <h2 id="variance-heading" className="font-mono text-sm font-semibold text-red-300">
+          <h2 id="variance-heading" className="font-mono text-sm font-semibold text-[var(--status-danger-fg)]">
             Parameter Contravariance (Inputs)
           </h2>
           <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
             Function parameters are <strong className="text-[var(--fg)]">contravariant</strong>: accepting fewer values
             breaks callers that pass previously valid types. Widening inputs is safe.
           </p>
-          <pre className="mt-3 overflow-x-auto rounded-lg bg-[var(--bg)] p-3 font-mono text-xs text-slate-200">
+          <pre tabIndex={0} className="mt-3 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-xs text-[var(--fg)]">
             {`// BREAK (PARAM_TYPE_NARROWED)
 v1: parse(input: string | number): void
 v2: parse(input: string): void
@@ -42,14 +42,14 @@ v2: parse(input: string | number): void`}
         </div>
 
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-          <h2 className="font-mono text-sm font-semibold text-emerald-300">
+          <h2 className="font-mono text-sm font-semibold text-[var(--status-success-fg)]">
             Return Covariance (Outputs)
           </h2>
           <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
             Return types are <strong className="text-[var(--fg)]">covariant</strong>: returning broader possibilities
             breaks callers expecting the narrower guarantee. Narrowing return types is safe.
           </p>
-          <pre className="mt-3 overflow-x-auto rounded-lg bg-[var(--bg)] p-3 font-mono text-xs text-slate-200">
+          <pre tabIndex={0} className="mt-3 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-xs text-[var(--fg)]">
             {`// BREAK (RETURN_TYPE_WIDENED)
 v1: getId(): string
 v2: getId(): string | null
@@ -71,7 +71,7 @@ v2: getId(): string`}
               Only packages with <strong className="text-[var(--fg)]">at least 5 strict minor/patch transitions</strong>{' '}
               at <code className="font-mono">&gt;=1.0.0</code> qualify for a public numeric score:
             </p>
-            <pre className="overflow-x-auto rounded-lg bg-[var(--bg)] p-3 font-mono text-xs text-emerald-300">
+            <pre tabIndex={0} className="overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-xs text-[var(--accent-fg)]">
               {`Score = 100 * (CleanTransitions / StrictTransitions)
       - min(25, TypeBreakTransitions * 4)
       - min(15, ManifestBreakTransitions * 5)`}

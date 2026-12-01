@@ -44,7 +44,7 @@ export function WhyItBreaksCard({ finding }: { finding: ExplorerFindingItem }) {
       >
         <div className="flex flex-wrap items-center gap-2">
           <CategoryBadge category={finding.category} />
-          <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-xs text-slate-200">
+          <span className="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-xs text-[var(--fg)]">
             {finding.ruleCode}
           </span>
           <span className="font-mono text-sm font-semibold text-[var(--fg)]">
@@ -78,18 +78,18 @@ export function WhyItBreaksCard({ finding }: { finding: ExplorerFindingItem }) {
           {(finding.beforeSignature || finding.afterSignature) && (
             <div className="grid gap-3 xl:grid-cols-2">
               <div className="rounded-lg border border-red-500/30 bg-[var(--bg)] p-3">
-                <div className="mb-1.5 font-mono text-[11px] font-medium text-red-300">
+                <div className="mb-1.5 font-mono text-[11px] font-medium text-[var(--status-danger-fg)]">
                   Before
                 </div>
-                <pre className="overflow-x-auto font-mono text-xs text-slate-200">
+                <pre tabIndex={0} className="overflow-x-auto font-mono text-xs text-[var(--fg)]">
                   <code>{finding.beforeSignature ?? '—'}</code>
                 </pre>
               </div>
               <div className="rounded-lg border border-emerald-500/30 bg-[var(--bg)] p-3">
-                <div className="mb-1.5 font-mono text-[11px] font-medium text-emerald-300">
+                <div className="mb-1.5 font-mono text-[11px] font-medium text-[var(--status-success-fg)]">
                   After
                 </div>
-                <pre className="overflow-x-auto font-mono text-xs text-slate-200">
+                <pre tabIndex={0} className="overflow-x-auto font-mono text-xs text-[var(--fg)]">
                   <code>{finding.afterSignature ?? '— (removed)'}</code>
                 </pre>
               </div>
@@ -98,10 +98,10 @@ export function WhyItBreaksCard({ finding }: { finding: ExplorerFindingItem }) {
 
           {finding.reproSnippet && (
             <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3">
-              <div className="mb-1.5 font-mono text-[11px] font-medium text-amber-300">
+              <div className="mb-1.5 font-mono text-[11px] font-medium text-[var(--status-warn-fg)]">
                 Minimal Breaking Consumer Snippet
               </div>
-              <pre className="overflow-x-auto font-mono text-xs text-slate-200">
+              <pre tabIndex={0} className="overflow-x-auto font-mono text-xs text-[var(--fg)]">
                 <code>{finding.reproSnippet}</code>
               </pre>
             </div>

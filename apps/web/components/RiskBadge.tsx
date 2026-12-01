@@ -4,18 +4,18 @@ import type { ReactNode } from 'react';
 
 export function CategoryBadge({ category }: { category: string }) {
   const styles: Record<string, string> = {
-    TYPE_BREAK: 'border-red-500/40 bg-red-500/15 text-red-300',
-    MANIFEST_BREAK: 'border-red-500/40 bg-red-500/15 text-red-300',
-    RUNTIME_SHIFT: 'border-amber-500/40 bg-amber-500/15 text-amber-300',
-    PRE_1_0_BREAK: 'border-amber-500/40 bg-amber-500/15 text-amber-300',
-    PATCH_INFO: 'border-blue-500/40 bg-blue-500/15 text-blue-300',
-    UNVERIFIED: 'border-slate-500/40 bg-slate-500/20 text-slate-300',
-    COMPLIANT: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300',
+    TYPE_BREAK: 'border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] text-[var(--status-danger-fg)]',
+    MANIFEST_BREAK: 'border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] text-[var(--status-danger-fg)]',
+    RUNTIME_SHIFT: 'border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]',
+    PRE_1_0_BREAK: 'border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]',
+    PATCH_INFO: 'border-[var(--status-info-border)] bg-[var(--status-info-bg)] text-[var(--status-info-fg)]',
+    UNVERIFIED: 'border-[var(--status-neutral-border)] bg-[var(--status-neutral-bg)] text-[var(--status-neutral-fg)]',
+    COMPLIANT: 'border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-fg)]',
   };
 
   return (
     <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium ${styles[category] ?? 'border-slate-600 bg-slate-800 text-slate-200'}`}
+      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium ${styles[category] ?? 'border-[var(--status-neutral-border)] bg-[var(--status-neutral-bg)] text-[var(--status-neutral-fg)]'}`}
     >
       {category}
     </span>
@@ -30,11 +30,11 @@ export function StatusPill({
   children: ReactNode;
 }) {
   const map = {
-    danger: 'border-red-500/40 bg-red-500/15 text-red-200',
-    warn: 'border-amber-500/40 bg-amber-500/15 text-amber-200',
-    info: 'border-blue-500/40 bg-blue-500/15 text-blue-200',
-    success: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200',
-    neutral: 'border-slate-600/60 bg-slate-800/80 text-slate-200',
+    danger: 'border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] text-[var(--status-danger-fg)]',
+    warn: 'border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]',
+    info: 'border-[var(--status-info-border)] bg-[var(--status-info-bg)] text-[var(--status-info-fg)]',
+    success: 'border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-fg)]',
+    neutral: 'border-[var(--status-neutral-border)] bg-[var(--status-neutral-bg)] text-[var(--status-neutral-fg)]',
   };
 
   return (
