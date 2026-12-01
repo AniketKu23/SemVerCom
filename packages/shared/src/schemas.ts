@@ -57,6 +57,28 @@ export const PrCheckRequestSchema = z.object({
   bumps: z.array(PrCheckBumpSchema).min(1).max(50),
 });
 
+export const CreateClaimSchema = z.object({
+  packageName: z.string().min(1).max(214),
+  repoFullName: z.string().regex(/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/),
+});
+
+export const CreateDisputeSchema = z.object({
+  findingId: z.string().uuid(),
+  disputeType: z.enum([
+    'FALSE_POSITIVE_GENERIC',
+    'INTENTIONAL_BUGFIX',
+    'INTERNAL_API_ONLY',
+    'CONTEXT_NOTE',
+  ]),
+  rationale: z.string().min(10).max(2000),
+  reproUrl: z.string().url().optional(),
+});
+
+export const ResolveDisputeSchema = z.object({
+  decision: z.enum(['ACCEPTED_FALSE_POSITIVE', 'UPHELD']),
+  resolutionNote: z.string().min(3).max(1000).optional(),
+});
+
 export const WorkerProgressSchema = z.object({
   jobId: z.string().uuid(),
   status: z.enum(['FETCHING_TARBALL', 'PARSING_AST', 'DIFFING_TYPES']),
