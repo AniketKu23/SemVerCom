@@ -1,0 +1,22 @@
+{
+  "name": "@semvercop/npm-analyzer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@semvercop/ast-engine": "workspace:*",
+    "@semvercop/npm-client": "workspace:*",
+    "@semvercop/shared": "workspace:*",
+    "@semvercop/tarball-sandbox": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.8"
+  }
+}
