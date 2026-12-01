@@ -2,6 +2,8 @@ services:
   postgres:
     image: postgres:16-alpine
     container_name: semvercop-postgres
+    mem_limit: 512m
+    mem_reservation: 128m
     environment:
       POSTGRES_USER: semvercop
       POSTGRES_PASSWORD: semvercop_dev_password
@@ -19,6 +21,9 @@ services:
   redis:
     image: redis:7-alpine
     container_name: semvercop-redis
+    command: ["redis-server", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru"]
+    mem_limit: 128m
+    mem_reservation: 32m
     ports:
       - "6379:6379"
     healthcheck:
@@ -30,6 +35,8 @@ services:
   serverless-redis-http:
     image: hiett/serverless-redis-http:latest
     container_name: semvercop-upstash-proxy
+    mem_limit: 256m
+    mem_reservation: 96m
     environment:
       SRH_MODE: env
       SRH_TOKEN: local_dev_upstash_token
@@ -43,6 +50,8 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     container_name: semvercop-mailpit
+    mem_limit: 128m
+    mem_reservation: 32m
     ports:
       - "1025:1025"
       - "8025:8025"
