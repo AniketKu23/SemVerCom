@@ -112,25 +112,32 @@ export async function evaluatePrDependencyBumps(
     }
 
     // Cache miss -> queue non-blocking scan job and return job URL immediately
-    const outcome = await enqueueScan(
-      {
-        db: deps.db,
-        coordinator: deps.coordinator,
-        dispatch: deps.dispatch,
-        appUrl: origin,
-      },
-      {
-        packageName: bump.packageName,
-        fromVersion: bump.fromVersion,
-        toVersion: bump.toVersion,
-        clientIp: 'pr-check:api',
-        jobType: 'BATCH_AUDIT',
-        skipVersionLookup: true,
-      },
-    );
+    let jobUrl: string = `${origin}/jobs`;
+    let summary = 'Scan Queued in SemVerCop worker pipeline';
 
-    const jobUrl =
-      outcome.kind === 'ENQUEUED' ? `${origin}/jobs/${outcome.jobId}` : `${origin}/jobs`;
+    try {
+      const outcome = await enqueueScan(
+        {
+          db: deps.db,
+          coordinator: deps.coordinator,
+          dispatch: deps.dispatch,
+          appUrl: origin,
+        },
+        {
+          packageName: bump.packageName,
+          fromVersion: bump.fromVersion,
+          toVersion: bump.toVersion,
+          clientIp: 'pr-check:api',
+          jobType: 'BATCH_AUDIT',
+          skipVersionLookup: true,
+        },
+      );
+      if (outcome.kind === 'ENQUEUED') {
+        jobUrl = `${origin}/jobs/${outcome.jobId}`;
+      }
+    } catch {
+      summary = 'Uncached transition (worker runner dispatch unavailable in local mode)';
+    }
 
     results.push({
       packageName: bump.packageName,
@@ -140,7 +147,7 @@ export async function evaluatePrDependencyBumps(
       safePinVersion: null,
       compareUrl,
       jobUrl,
-      summary: 'Scan Queued in SemVerCop worker pipeline',
+      summary,
     });
   }
 
