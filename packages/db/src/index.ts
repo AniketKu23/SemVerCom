@@ -1,4 +1,5 @@
 export * from './client.js';
+export * from './repositories/admin.js';
 export * from './repositories/audits.js';
 export * from './repositories/auth.js';
 export * from './repositories/packages.js';

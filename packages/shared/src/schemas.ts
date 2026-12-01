@@ -79,6 +79,11 @@ export const ResolveDisputeSchema = z.object({
   resolutionNote: z.string().min(3).max(1000).optional(),
 });
 
+export const BlocklistEntrySchema = z.object({
+  packageName: z.string().min(1).max(214),
+  reason: z.string().min(3).max(500),
+});
+
 export const WorkerProgressSchema = z.object({
   jobId: z.string().uuid(),
   status: z.enum(['FETCHING_TARBALL', 'PARSING_AST', 'DIFFING_TYPES']),
