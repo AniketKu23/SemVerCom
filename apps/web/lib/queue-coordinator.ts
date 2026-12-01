@@ -137,3 +137,7 @@ export function getQueueCoordinator(): QueueCoordinator {
   defaultCoordinator = redis ? new RedisQueueCoordinator(redis) : new InMemoryQueueCoordinator();
   return defaultCoordinator;
 }
+
+export function setQueueCoordinatorForTest(coord: QueueCoordinator | null) {
+  defaultCoordinator = coord;
+}

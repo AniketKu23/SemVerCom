@@ -19,6 +19,36 @@ export function LandingInteractive() {
   const router = useRouter();
   const [searchInput, setSearchInput] = useState('');
   const [manifestText, setManifestText] = useState(SAMPLE_PACKAGE_JSON_REACT);
+  const [auditing, setAuditing] = useState(false);
+  const [auditSubmitError, setAuditSubmitError] = useState<string | null>(null);
+
+  const runQuickAudit = async () => {
+    setAuditing(true);
+    setAuditSubmitError(null);
+    try {
+      const res = await fetch('/api/audits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: manifestText, format: 'auto' }),
+      });
+      const json = (await res.json()) as {
+        id?: string;
+        message?: string;
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.id) {
+        setAuditSubmitError(
+          json.error?.message ?? json.message ?? 'Could not run blast-radius audit.',
+        );
+        return;
+      }
+      router.push(`/audit/${json.id}`);
+    } catch {
+      setAuditSubmitError('Network error running audit.');
+    } finally {
+      setAuditing(false);
+    }
+  };
 
   const parsedManifest = useMemo<{
     error: string | null;
@@ -178,6 +208,25 @@ export function LandingInteractive() {
                     </li>
                   ))}
                 </ul>
+                {auditSubmitError && (
+                  <p className="mt-2 text-xs text-red-400" role="alert">
+                    {auditSubmitError}
+                  </p>
+                )}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
+                  <Link href="/audit" className="text-xs text-[var(--muted)] hover:text-[var(--fg)]">
+                    Or upload lockfile →
+                  </Link>
+                  <button
+                    type="button"
+                    disabled={auditing}
+                    onClick={runQuickAudit}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-300 disabled:opacity-60"
+                  >
+                    {auditing ? 'Auditing...' : 'Audit Sample package.json'}
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             )}
           </div>

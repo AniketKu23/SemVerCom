@@ -5,6 +5,7 @@ export type ApiErrorCode =
   | 'FORBIDDEN'
   | 'CONFLICT'
   | 'RATE_LIMIT_EXCEEDED'
+  | 'PAYLOAD_TOO_LARGE'
   | 'PACKAGE_BLOCKLISTED'
   | 'INTERNAL_ERROR';
 

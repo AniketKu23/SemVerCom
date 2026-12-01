@@ -45,6 +45,9 @@ export function SiteHeader() {
               <Link href="/pkg/zod" className="hover:text-[var(--fg)]">
                 Explore Packages
               </Link>
+              <Link href="/audit" className="hover:text-[var(--fg)]">
+                Audit package.json
+              </Link>
               <Link href="/compare/zod?from=3.23.7&to=3.23.8" className="hover:text-[var(--fg)]">
                 Diff Inspector
               </Link>
@@ -107,6 +110,9 @@ export function SiteHeader() {
           >
             <Link href="/pkg/zod" onClick={() => setMobileOpen(false)} className="py-1 hover:text-[var(--fg)]">
               Explore Packages
+            </Link>
+            <Link href="/audit" onClick={() => setMobileOpen(false)} className="py-1 hover:text-[var(--fg)]">
+              Audit package.json
             </Link>
             <Link
               href="/compare/zod?from=3.23.7&to=3.23.8"

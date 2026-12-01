@@ -6,6 +6,19 @@ export const ScanRequestSchema = z.object({
   toVersion: z.string().min(1).max(64),
 });
 
+export const CreateAuditRequestSchema = z.object({
+  content: z.string().min(1),
+  format: z
+    .enum(['auto', 'package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock'])
+    .optional(),
+});
+
+export const UuidSchema = z.string().uuid();
+
+export function isUuid(value: string): boolean {
+  return UuidSchema.safeParse(value).success;
+}
+
 export const WorkerProgressSchema = z.object({
   jobId: z.string().uuid(),
   status: z.enum(['FETCHING_TARBALL', 'PARSING_AST', 'DIFFING_TYPES']),
