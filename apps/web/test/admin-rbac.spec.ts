@@ -87,7 +87,6 @@ describe('Phase 10 Admin RBAC, Audit Log & Blocklist Enforcement Suite', () => {
           db,
           coordinator: new InMemoryQueueCoordinator(),
           dispatch,
-          skipVersionLookup: true,
         },
         {
           packageName: 'evil-bomb-pkg',
