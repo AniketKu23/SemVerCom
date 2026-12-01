@@ -1,0 +1,51 @@
+name: Analyze Package Pair
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        required: true
+        type: string
+      pkg_name:
+        required: true
+        type: string
+      from_version:
+        required: true
+        type: string
+      to_version:
+        required: true
+        type: string
+      callback_url:
+        required: true
+        type: string
+      callback_nonce:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm --filter @semvercop/npm-analyzer build
+      - name: Run isolated TypeScript AST & tarball analysis
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+          JOB_ID: ${{ inputs.job_id }}
+          PKG_NAME: ${{ inputs.pkg_name }}
+          FROM_VERSION: ${{ inputs.from_version }}
+          TO_VERSION: ${{ inputs.to_version }}
+          CALLBACK_URL: ${{ inputs.callback_url }}
+          CALLBACK_NONCE: ${{ inputs.callback_nonce }}
+          SEMVERCOP_CALLBACK_SECRET: ${{ secrets.SEMVERCOP_CALLBACK_SECRET }}
+        run: node workers/npm-analyzer/dist/worker.mjs

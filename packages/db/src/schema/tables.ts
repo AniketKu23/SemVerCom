@@ -360,7 +360,7 @@ export const scanJobs = pgTable(
     status: jobStatusEnum('status').notNull().default('QUEUED'),
     stageDetail: text('stage_detail'),
     dedupKey: text('dedup_key').notNull(),
-    callbackNonce: char('callback_nonce', { length: 32 }).notNull(),
+    callbackNonce: varchar('callback_nonce', { length: 64 }).notNull(),
     ghRunId: text('gh_run_id'),
     attemptCount: integer('attempt_count').notNull().default(0),
     errorCode: text('error_code'),
@@ -386,7 +386,7 @@ export const workerCallbacks = pgTable(
     jobId: uuid('job_id')
       .notNull()
       .references(() => scanJobs.id, { onDelete: 'cascade' }),
-    nonce: char('nonce', { length: 32 }).notNull(),
+    nonce: varchar('nonce', { length: 64 }).notNull(),
     payloadSha256: char('payload_sha256', { length: 64 }).notNull(),
     status: text('status').notNull(),
     receivedAt: timestamp('received_at', { withTimezone: true }).defaultNow().notNull(),

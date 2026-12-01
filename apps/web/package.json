@@ -7,7 +7,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint app lib test",
+    "lint": "eslint app lib modules test",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
