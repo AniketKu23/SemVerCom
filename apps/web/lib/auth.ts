@@ -142,6 +142,12 @@ export async function completeGitHubOAuthLogin(
     ? encryptSecret(profile.githubAccessToken)
     : null;
 
+  const adminIds = (process.env.ADMIN_GITHUB_IDS ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const role: 'user' | 'admin' = adminIds.includes(profile.githubId) ? 'admin' : 'user';
+
   const { user, workspace } = await upsertGitHubUserWithWorkspace(db, {
     githubId: profile.githubId,
     username: profile.username,
@@ -149,6 +155,7 @@ export async function completeGitHubOAuthLogin(
     avatarUrl: profile.avatarUrl ?? null,
     accessTokenEncrypted,
     scope: profile.scope ?? null,
+    role,
   });
 
   const rawSessionToken = crypto.randomBytes(32).toString('base64url');

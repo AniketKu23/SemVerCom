@@ -11,6 +11,7 @@ export async function upsertGitHubUserWithWorkspace(
     avatarUrl?: string | null;
     accessTokenEncrypted?: string | null;
     scope?: string | null;
+    role?: 'user' | 'admin';
   },
 ) {
   return db.transaction(async (tx) => {
@@ -28,7 +29,7 @@ export async function upsertGitHubUserWithWorkspace(
           username: input.username,
           email: input.email ?? null,
           avatarUrl: input.avatarUrl ?? null,
-          role: 'user',
+          role: input.role ?? 'user',
         })
         .returning();
       if (!inserted) throw new Error('Failed to create user');
@@ -40,6 +41,7 @@ export async function upsertGitHubUserWithWorkspace(
           username: input.username,
           email: input.email ?? user.email,
           avatarUrl: input.avatarUrl ?? user.avatarUrl,
+          ...(input.role === 'admin' ? { role: 'admin' as const } : {}),
           updatedAt: new Date(),
         })
         .where(eq(users.id, user.id))
