@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.json && node build-bundle.mjs",
+    "build": "pnpm --filter @semvercop/shared --filter @semvercop/npm-client --filter @semvercop/tarball-sandbox --filter @semvercop/ast-engine build && tsc -p tsconfig.json && node build-bundle.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint src test",
     "test": "vitest run",

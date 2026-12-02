@@ -28,7 +28,7 @@ export async function GET(
   }
 
   if (subRoute === 'github') {
-    const clientId = process.env.GITHUB_CLIENT_ID;
+    const clientId = process.env.GITHUB_CLIENT_ID?.trim();
     if (!clientId) {
       return NextResponse.json(
         createErrorEnvelope(
@@ -72,8 +72,8 @@ export async function GET(
       );
     }
 
-    const clientId = process.env.GITHUB_CLIENT_ID;
-    const clientSecret = process.env.GITHUB_CLIENT_SECRET;
+    const clientId = process.env.GITHUB_CLIENT_ID?.trim();
+    const clientSecret = process.env.GITHUB_CLIENT_SECRET?.trim();
     if (!clientId || !clientSecret) {
       return NextResponse.json(
         createErrorEnvelope('INTERNAL_ERROR', 'GitHub OAuth credentials missing.', requestId),
@@ -81,18 +81,40 @@ export async function GET(
       );
     }
 
+    const redirectUri = `${url.origin}/api/auth/callback/github`;
     const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
       method: 'POST',
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, code }),
+      body: JSON.stringify({
+        client_id: clientId,
+        client_secret: clientSecret,
+        code,
+        redirect_uri: redirectUri,
+      }),
     });
-    const tokenJson = (await tokenRes.json()) as { access_token?: string; scope?: string };
+    const tokenJson = (await tokenRes.json()) as {
+      access_token?: string;
+      scope?: string;
+      error?: string;
+      error_description?: string;
+    };
     if (!tokenJson.access_token) {
+      console.error(
+        '[auth/github] token exchange failed:',
+        tokenJson.error ?? `http_${tokenRes.status}`,
+        tokenJson.error_description ?? '',
+      );
       return NextResponse.json(
-        createErrorEnvelope('UNAUTHORIZED', 'GitHub token exchange failed.', requestId),
+        createErrorEnvelope(
+          'UNAUTHORIZED',
+          tokenJson.error
+            ? `GitHub token exchange failed (${tokenJson.error}): ${tokenJson.error_description ?? ''}`.trim()
+            : 'GitHub token exchange failed.',
+          requestId,
+        ),
         { status: 401 },
       );
     }
