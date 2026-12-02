@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "pnpm --filter @semvercop/shared --filter @semvercop/db --filter @semvercop/npm-client build && next build",
     "start": "next start",
     "lint": "eslint app components lib modules test e2e",
     "typecheck": "tsc --noEmit",
